@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'features/wiki/wiki_tab_paywall.dart';
 import 'features/deel/ui/scan_screen.dart';
 import 'features/deel/ui/share_docs_screen.dart';
 import 'features/deel/ui/share_qr_screen.dart';
@@ -241,7 +242,9 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return WikiTabPaywall(
+      selectedIndex: shell.currentIndex,
+      child: Scaffold(
       body: shell,
       // Labels in de balk: één regel, nooit afbreken, en een begrensde tekstschaal zodat alle vijf
       // op de smalste breedte passen. De rest van de app schaalt volledig mee.
@@ -249,6 +252,7 @@ class _Shell extends StatelessWidget {
         selectedIndex: shell.currentIndex,
         onSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),
+    ),
     );
   }
 }

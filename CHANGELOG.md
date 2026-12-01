@@ -3,7 +3,7 @@
 ## Volgende versie (nog niet uitgebracht)
 
 Verandert
-- De stappenplannen bij noodgevallen op "Wat nu?" horen nu bij Pro. Bel 112 en de Eerste-uur kaart blijven gratis. Wie Pro niet heeft ziet de lijst, en bij een tik uitleg over wat Pro biedt: alle stappenplannen en noodhacks, één stap per scherm, ook zonder internet.
+- De stappenplannen bij noodgevallen op "Wat nu?" horen nu bij Pro. Bel 112 en de Eerste-uur kaart blijven gratis. Wie Pro niet heeft krijgt bij het openen van het tabblad uitleg over wat Pro biedt (met altijd een belknop voor 112) en ziet daarna de lijst; ook bij een tik op een stappenplan staat er uitleg: alle stappenplannen en noodhacks, één stap per scherm, ook zonder internet.
 
 ## 2.0.2 (build 22)
 

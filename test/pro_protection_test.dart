@@ -23,6 +23,7 @@ void main() {
     'lib/features/noodhacks/hack_detail_screen.dart': 'vergrendeld detail en stappenplan van Pro-hacks',
     // Wat nu? (de wiki met stappenplannen) is sinds 2.0.3 Pro, behalve Bel 112 en de Eerste-uur kaart (zie wikiFreeIds).
     'lib/features/wiki/wiki_pro.dart': 'openWikiPlan, Pro-kaart en vergrendeld detail van Wat nu?',
+    'lib/features/wiki/wiki_tab_paywall.dart': 'paywall bij het openen van het tabblad Wat nu? (alleen zonder Pro, nooit bij opstarten)',
     'lib/features/wiki/wiki_detail_screen.dart': 'vergrendeld detail',
     'lib/features/wiki/wiki_steps_screen.dart': 'vergrendelde stap-voor-stap weergave',
     'lib/features/wiki/wiki_overview_screen.dart': 'Pro-labels, Pro-kaart en de meterkastkaart (pdf)',

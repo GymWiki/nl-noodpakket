@@ -149,6 +149,8 @@ void main() {
     test('de paywall opent nooit vanzelf: elke aanroep zit in een tik-handler, niet in initState of een timer', () {
       final hits = <String>[];
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        // Eén bewuste uitzondering (zie het volgende test): de paywall bij een wissel naar het tabblad Wat nu?.
+        if (f.path.replaceAll(r'\', '/').endsWith('features/wiki/wiki_tab_paywall.dart')) continue;
         final src = f.readAsStringSync();
         for (final m in RegExp(r'showPaywall\(|requirePro\(').allMatches(src)) {
           final before = src.substring((m.start - 500).clamp(0, src.length), m.start);
@@ -161,6 +163,18 @@ void main() {
         }
       }
       expect(hits, isEmpty, reason: hits.join('\n'));
+    });
+
+    test('de enige uitzondering op "alleen na een tik": de wissel naar het tabblad Wat nu? (een bewuste actie), nooit bij opstarten', () {
+      final src = File('lib/features/wiki/wiki_tab_paywall.dart').readAsStringSync();
+      // Alleen een wijziging van het gekozen tabblad naar Wat nu? zet de paywall in gang, niet het opbouwen van het scherm.
+      expect(src.contains('didUpdateWidget'), isTrue);
+      expect(src.contains('old.selectedIndex != widget.selectedIndex && widget.selectedIndex == widget.wikiIndex'), isTrue);
+      expect(src.contains(RegExp(r'initState|Future\.delayed|Future\.microtask|Timer\(|didChangeDependencies')), isFalse);
+      // Nooit voor Pro-gebruikers en nooit twee tegelijk.
+      expect(src.contains('proUnlockedProvider'), isTrue);
+      expect(src.contains('_open'), isTrue);
+      expect(RegExp(r'showPaywall\(').allMatches(src).length, 1);
     });
 
     test('geen paywall bij opstarten of in de onboarding', () {
@@ -188,6 +202,7 @@ void main() {
         'lib/features/noodhacks/hacks_widgets.dart': 2, // een Pro-hack aantikken en "Details met Pro"
         'lib/features/items/item_form_screen.dart': 1, // de zachte hint na een ingevulde datum
         'lib/features/wiki/wiki_overview_screen.dart': 1, // de meterkastkaart (pdf) van Wat nu?
+        'lib/features/wiki/wiki_tab_paywall.dart': 1, // zodra iemand zonder Pro naar het tabblad Wat nu? gaat (nooit bij opstarten)
         'lib/features/wiki/wiki_pro.dart': 3, // een stappenplan aantikken, de Pro-kaart bovenaan Wat nu? en het vergrendelde detail
       });
     });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calm.dart';
+import '../../core/dialer.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
@@ -111,7 +112,8 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),
-          child: _TitleBar(title: title, onClose: _close),
+          // Wie in nood op "Wat nu?" binnenkomt, kan direct 112 bellen, ook voordat de paywall is gesloten.
+          child: _TitleBar(title: title, onClose: _close, showCall112: !done && widget.request.context == PaywallContext.wiki),
         ),
         Flexible(
           child: SingleChildScrollView(
@@ -128,9 +130,10 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
 
 /// Titelbalk met een duidelijke sluitknop rechtsboven (minstens 48 dp). Blijft staan terwijl de inhoud scrolt.
 class _TitleBar extends StatelessWidget {
-  const _TitleBar({required this.title, required this.onClose});
+  const _TitleBar({required this.title, required this.onClose, this.showCall112 = false});
   final String title;
   final VoidCallback onClose;
+  final bool showCall112;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +145,14 @@ class _TitleBar extends StatelessWidget {
           child: Semantics(header: true, child: Text(title, style: t.textTheme.headlineSmall)),
         ),
       ),
+      if (showCall112)
+        IconButton(
+          key: const Key('paywall-call-112'),
+          tooltip: S.wikiCall112,
+          icon: const Icon(Icons.call_rounded),
+          style: IconButton.styleFrom(minimumSize: const Size(48, 48), tapTargetSize: MaterialTapTargetSize.padded),
+          onPressed: () => openDialer(context, '112'),
+        ),
       IconButton(
         key: const Key('paywall-close'),
         tooltip: S.paywallClose,
