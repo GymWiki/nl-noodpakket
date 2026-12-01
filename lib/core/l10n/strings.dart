@@ -1116,7 +1116,8 @@ class S {
   // Wat nu? (stappenplannen bij noodgevallen)
   static const paywallWikiTitle = 'Alle stappenplannen en noodhacks';
   static const paywallWikiSub =
-      'Wat moet je nu doen? Pro geeft je bij elk noodgeval een duidelijk stappenplan, en noodhacks voor als je pakket op is.';
+      'Gratis voor het bijhouden van je noodpakket. Stappenplannen en noodhacks zijn er met Pro.';
+  static const wikiGateThanks = 'Pro is ontgrendeld. De stappenplannen staan voor je klaar.';
   static String paywallWikiSubFor(String titel) =>
       'Je tikte op "$titel". Met Pro open je dit stappenplan en alle andere, stap voor stap.';
   static String paywallWikiPlans(int n) => '$n stappenplannen voor noodgevallen';

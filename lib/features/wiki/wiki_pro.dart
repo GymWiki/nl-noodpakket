@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/dialer.dart';
 import '../../core/l10n/strings.dart';
-import '../../core/ui.dart';
 import '../pro/pro_models.dart';
 import '../pro/pro_providers.dart';
 import '../pro/pro_ui.dart';
@@ -18,35 +17,6 @@ Future<void> openWikiPlan(BuildContext context, WidgetRef ref, String id) async 
     if (r == PaywallResult.action && context.mounted && ref.read(proUnlockedProvider)) context.push('/wiki/$id');
   } else {
     context.push('/wiki/$id');
-  }
-}
-
-/// Rustige kaart bovenaan "Wat nu?" voor wie Pro niet heeft. Opent de paywall alleen na een tik.
-class WikiProCard extends ConsumerWidget {
-  const WikiProCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
-    final c = t.colorScheme;
-    return SoftCard(
-      key: const Key('wiki-pro-card'),
-      color: c.primaryContainer.withValues(alpha: 0.5),
-      borderColor: Colors.transparent,
-      // Je bent al op het tabblad: na een aankoop is er niets om naartoe te gaan.
-      onTap: () => showPaywall(context, request: const PaywallRequest.wiki()),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const ProBadge(),
-          const SizedBox(width: 10),
-          Expanded(child: Semantics(header: true, child: Text(S.wikiProCardTitle, style: t.textTheme.titleMedium))),
-        ]),
-        const SizedBox(height: 6),
-        Text(S.wikiProCardSub, style: t.textTheme.bodyMedium),
-        const SizedBox(height: 10),
-        Text(S.wikiProCardAction, style: t.textTheme.labelLarge?.copyWith(color: c.primary)),
-      ]),
-    );
   }
 }
 

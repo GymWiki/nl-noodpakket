@@ -19,6 +19,7 @@ import '../pro/pro_ui.dart';
 import 'wiki_icons.dart';
 import 'wiki_models.dart';
 import 'wiki_pdf.dart';
+import 'wiki_paywall_gate.dart';
 import 'wiki_pro.dart';
 import 'wiki_providers.dart';
 
@@ -38,7 +39,8 @@ class _WikiOverviewScreenState extends ConsumerState<WikiOverviewScreen> {
     final wiki = ref.watch(wikiProvider);
     return Scaffold(
       body: SafeArea(
-        child: wiki.when(
+        child: WikiPaywallGate(
+          child: wiki.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -49,6 +51,7 @@ class _WikiOverviewScreenState extends ConsumerState<WikiOverviewScreen> {
             ]),
           ),
           data: (d) => _body(context, d),
+          ),
         ),
       ),
     );
@@ -84,7 +87,6 @@ class _WikiOverviewScreenState extends ConsumerState<WikiOverviewScreen> {
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: Space.group),
-        if (!searching && !ref.watch(proUnlockedProvider)) ...[const WikiProCard(), const SizedBox(height: Space.group)],
         if (!searching) _FirstHourCard(first: d.eersteUur),
         if (searching) ...[
           if (results.isEmpty)

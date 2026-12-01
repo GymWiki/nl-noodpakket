@@ -23,7 +23,7 @@ void main() {
     'lib/features/noodhacks/hack_detail_screen.dart': 'vergrendeld detail en stappenplan van Pro-hacks',
     // Wat nu? (de wiki met stappenplannen) is sinds 2.0.3 Pro, behalve Bel 112 en de Eerste-uur kaart (zie wikiFreeIds).
     'lib/features/wiki/wiki_pro.dart': 'openWikiPlan, Pro-kaart en vergrendeld detail van Wat nu?',
-    'lib/features/wiki/wiki_tab_paywall.dart': 'paywall bij het openen van het tabblad Wat nu? (alleen zonder Pro, nooit bij opstarten)',
+    'lib/features/wiki/wiki_paywall_gate.dart': 'vaste, vervaagde paywall op het tabblad Wat nu? (geen modale laag, tabbalk blijft bruikbaar)',
     'lib/features/wiki/wiki_detail_screen.dart': 'vergrendeld detail',
     'lib/features/wiki/wiki_steps_screen.dart': 'vergrendelde stap-voor-stap weergave',
     'lib/features/wiki/wiki_overview_screen.dart': 'Pro-labels, Pro-kaart en de meterkastkaart (pdf)',
@@ -180,8 +180,9 @@ void main() {
       expect(overview.contains("openDialer(context, '112')"), isTrue);
       final locked = File('lib/features/wiki/wiki_pro.dart').readAsStringSync();
       expect(RegExp(r"openDialer\(context, '112'\)").allMatches(locked).length, greaterThanOrEqualTo(2));
-      // De belknop in het overzicht staat vóór de Pro-kaart.
-      expect(overview.indexOf("openDialer(context, '112')"), lessThan(overview.indexOf('WikiProCard()')));
+      // De belknop in het overzicht zit in de pagina die achter het vaste paneel staat; het paneel zelf heeft ook een belknop.
+      expect(File('lib/features/pro/paywall_sheet.dart').readAsStringSync().contains("key: const Key('paywall-call-112')"), isTrue);
+      expect(overview.contains('WikiPaywallGate('), isTrue);
     });
 
     test('het dashboard houdt de knop Eerste uur; de rampenzender en het noodplan blijven vrij van Pro', () {

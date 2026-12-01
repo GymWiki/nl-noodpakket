@@ -13,7 +13,7 @@ Het effect lees je af in de statistieken die de winkels zelf al hebben.
   herhaalde pop-ups, en een paywall bij opstarten of in de onboarding.
 - De prijs komt altijd uit de winkel (`ProductDetails`), nooit uit de code. Wat Pro bevat verandert niet.
 - Bel 112 en de Eerste-uur kaart zijn en blijven gratis en zonder paywall, net als het noodplan, de rampenzender en de gevaarlijke mythes (`test/pro_protection_test.dart`, `test/paywall_safety_test.dart`). Sinds 2026-12-01 zijn de stappenplannen op Wat nu? Pro (zie het logboek); die regel staat in `wikiFreeIds`.
-- De paywall verschijnt alleen na een bewuste actie van de gebruiker. Sinds 2026-12-01 telt ook een wissel naar het tabblad Wat nu? zonder Pro als bewuste actie (`WikiTabPaywall`, uit te zetten met `showPaywallWhenEnteringWiki`). Nooit bij het opstarten: het eerste scherm telt niet mee, en een wissel naar een ander tabblad opent niets. De paywall heeft daar een belknop voor 112 naast het kruisje.
+- De paywall verschijnt alleen na een bewuste actie van de gebruiker. **Bewuste uitzondering (besluit van de eigenaar, 2026-12-01):** op het tabblad Wat nu? staat zonder Pro een vast, vervaagd paneel zonder kruisje of "Niet nu" (`WikiPaywallGate`). Dat is geen modale laag en niets opent vanzelf: je ziet het paneel pas als je zelf naar dat tabblad gaat, de tabbalk blijft werken, en het paneel heeft een belknop voor 112, de prijs uit de winkel en "Aankoop herstellen". De regels over een kruisje en een gelijkwaardige "Niet nu" gelden nog voor alle sheets die je opent (noodhacks, herinneringen, kluis, Instellingen).
 
 ## Hoe wijzig je één ding
 

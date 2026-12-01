@@ -29,6 +29,7 @@ import 'package:mijnnoodpakket/features/wiki/wiki_providers.dart';
 import 'package:mijnnoodpakket/features/wiki/wiki_detail_screen.dart';
 
 import 'dashboard_widget_test.dart' show item, overrides, tall;
+import 'fake_purchase.dart';
 
 /// Rustig ontwerp: alles blijft bereikbaar en veiligheid blijft zichtbaar.
 /// Dashboard-overrides plus alle bronnen die anders een echte database zouden openen.
@@ -45,6 +46,8 @@ List<Override> calmOverrides({AppSettings settings = const AppSettings(onboarded
       hacksMaterialsProvider.overrideWith((ref) => Stream.value(const <String>{})),
       radioPrefsProvider.overrideWithValue(const RadioPrefs()),
       proUnlockedProvider.overrideWithValue(pro),
+      // Het vaste paneel op Wat nu? haalt de prijs op; in een test gaat dat via een nep-winkel.
+      purchaseServiceProvider.overrideWithValue(FakePurchaseService()),
       // Zoals in een release-build: zonder conceptplannen (draft).
       hacksReleaseModeProvider.overrideWithValue(true),
     ];

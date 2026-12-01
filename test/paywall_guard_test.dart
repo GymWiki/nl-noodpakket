@@ -149,8 +149,6 @@ void main() {
     test('de paywall opent nooit vanzelf: elke aanroep zit in een tik-handler, niet in initState of een timer', () {
       final hits = <String>[];
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-        // Eén bewuste uitzondering (zie het volgende test): de paywall bij een wissel naar het tabblad Wat nu?.
-        if (f.path.replaceAll(r'\', '/').endsWith('features/wiki/wiki_tab_paywall.dart')) continue;
         final src = f.readAsStringSync();
         for (final m in RegExp(r'showPaywall\(|requirePro\(').allMatches(src)) {
           final before = src.substring((m.start - 500).clamp(0, src.length), m.start);
@@ -165,16 +163,20 @@ void main() {
       expect(hits, isEmpty, reason: hits.join('\n'));
     });
 
-    test('de enige uitzondering op "alleen na een tik": de wissel naar het tabblad Wat nu? (een bewuste actie), nooit bij opstarten', () {
-      final src = File('lib/features/wiki/wiki_tab_paywall.dart').readAsStringSync();
-      // Alleen een wijziging van het gekozen tabblad naar Wat nu? zet de paywall in gang, niet het opbouwen van het scherm.
-      expect(src.contains('didUpdateWidget'), isTrue);
-      expect(src.contains('old.selectedIndex != widget.selectedIndex && widget.selectedIndex == widget.wikiIndex'), isTrue);
-      expect(src.contains(RegExp(r'initState|Future\.delayed|Future\.microtask|Timer\(|didChangeDependencies')), isFalse);
-      // Nooit voor Pro-gebruikers en nooit twee tegelijk.
-      expect(src.contains('proUnlockedProvider'), isTrue);
-      expect(src.contains('_open'), isTrue);
-      expect(RegExp(r'showPaywall\(').allMatches(src).length, 1);
+    test('het vaste paneel op Wat nu? opent geen modale laag en niets vanzelf: het zit in de pagina, met de belknop voor 112', () {
+      final gate = File('lib/features/wiki/wiki_paywall_gate.dart').readAsStringSync();
+      expect(gate.contains(RegExp(r'showPaywall|showModalBottomSheet|showDialog|Navigator\.|context\.push|context\.go')), isFalse);
+      expect(gate.contains(RegExp(r'initState|Future\.delayed|Future\.microtask|Timer\(|addPostFrameCallback')), isFalse);
+      expect(gate.contains('ModalBarrier(dismissible: false'), isTrue);
+      expect(gate.contains('IgnorePointer'), isTrue);
+      final panel = File('lib/features/pro/paywall_sheet.dart').readAsStringSync();
+      final src = panel.substring(panel.indexOf('class PaywallPanel'));
+      // Geen kruisje, geen slepen, geen "Niet nu" in het vaste paneel; wel 112, prijs en herstellen (via _Offer).
+      expect(src.contains('paywall-close'), isFalse);
+      expect(src.contains('DraggableScrollableSheet'), isFalse);
+      expect(src.contains('paywall-call-112'), isTrue);
+      expect(src.contains('_Offer(content: content, state: st, showPreview: false).parts('), isTrue);
+      expect(src.contains('paywall-not-now'), isFalse);
     });
 
     test('geen paywall bij opstarten of in de onboarding', () {
@@ -202,8 +204,7 @@ void main() {
         'lib/features/noodhacks/hacks_widgets.dart': 2, // een Pro-hack aantikken en "Details met Pro"
         'lib/features/items/item_form_screen.dart': 1, // de zachte hint na een ingevulde datum
         'lib/features/wiki/wiki_overview_screen.dart': 1, // de meterkastkaart (pdf) van Wat nu?
-        'lib/features/wiki/wiki_tab_paywall.dart': 1, // zodra iemand zonder Pro naar het tabblad Wat nu? gaat (nooit bij opstarten)
-        'lib/features/wiki/wiki_pro.dart': 3, // een stappenplan aantikken, de Pro-kaart bovenaan Wat nu? en het vergrendelde detail
+        'lib/features/wiki/wiki_pro.dart': 2, // een stappenplan aantikken en het vergrendelde detail (het vaste paneel op Wat nu? opent geen paywall)
       });
     });
 

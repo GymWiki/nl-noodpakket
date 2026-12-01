@@ -7,13 +7,6 @@ enum ProFeature { hacks, emergencyPlans, replacementReminders, vaultUnlimited }
 /// voeg een id toe om een plan gratis te maken. "Bel 112" staat op elk scherm en is nooit Pro.
 const wikiFreeIds = {'eerste-uur'};
 
-/// Positie van het tabblad "Wat nu?" in de navigatiebalk (Start, Pakket, Wat nu?, Mijn plan, Meer).
-const wikiTabIndex = 2;
-
-/// Krijgt iemand zonder Pro de paywall zodra hij naar het tabblad "Wat nu?" gaat? Zet op false om dat uit te zetten;
-/// een stappenplan aantikken opent de paywall dan nog steeds.
-const showPaywallWhenEnteringWiki = true;
-
 /// Is dit stappenplan van "Wat nu?" vergrendeld? De titel en de lijst blijven voor iedereen zichtbaar.
 bool wikiPlanLocked(String id, {required bool pro}) =>
     !ProCatalog.isAllowed(ProFeature.emergencyPlans, pro: pro) && !wikiFreeIds.contains(id);
