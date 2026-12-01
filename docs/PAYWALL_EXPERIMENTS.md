@@ -12,8 +12,8 @@ Het effect lees je af in de statistieken die de winkels zelf al hebben.
   angstzaaien, een verborgen of kleine sluitknop, verzonnen sociaal bewijs, uitroeptekens, nadruk met hoofdletters,
   herhaalde pop-ups, en een paywall bij opstarten of in de onboarding.
 - De prijs komt altijd uit de winkel (`ProductDetails`), nooit uit de code. Wat Pro bevat verandert niet.
-- Veiligheidsinformatie is en blijft gratis en zonder paywall (`test/pro_protection_test.dart`, `test/paywall_safety_test.dart`).
-- De paywall verschijnt alleen na een bewuste actie van de gebruiker.
+- Bel 112 en de Eerste-uur kaart zijn en blijven gratis en zonder paywall, net als het noodplan, de rampenzender en de gevaarlijke mythes (`test/pro_protection_test.dart`, `test/paywall_safety_test.dart`). Sinds 2026-12-01 zijn de stappenplannen op Wat nu? Pro (zie het logboek); die regel staat in `wikiFreeIds`.
+- De paywall verschijnt alleen na een bewuste actie van de gebruiker. **Bewuste uitzondering (besluit van de eigenaar, 2026-12-01):** op het tabblad Wat nu? staat zonder Pro een vast, vervaagd paneel zonder kruisje of "Niet nu" (`WikiPaywallGate`). Dat is geen modale laag en niets opent vanzelf: je ziet het paneel pas als je zelf naar dat tabblad gaat, de tabbalk blijft werken, en het paneel heeft een belknop voor 112, de prijs uit de winkel en "Aankoop herstellen". De regels over een kruisje en een gelijkwaardige "Niet nu" gelden nog voor alle sheets die je opent (noodhacks, herinneringen, kluis, Instellingen).
 
 ## Hoe wijzig je één ding
 
@@ -54,6 +54,7 @@ Vul bij elke release in: wat is gewijzigd, de hypothese, de datum en waar je het
 |---|---|---|---|---|---|---|
 | tot en met 2.0.0 (build 20) | tot 2026-11-19 | Oude paywall: één blad met "Wat je erbij krijgt", inklapbaar gratis-blok, geen context, geen herstelzin in het blad, losse Pro-regel op het dashboard | Dit is de **nulmeting** | zie hieronder | zie hierboven | nulmeting invullen uit de winkelcijfers over de laatste 28 dagen |
 | eerstvolgende release na 2.0.0 (nummer invullen) | 2026-11-19 (ontwikkeld) | **Paywall v2**: rustige sheet met kruisje en even grote "Niet nu", drie contextvarianten (noodhacks, vervangherinneringen, kluis) met echte waarden uit de data, algemeen blok in Instellingen, gratis-blok altijd zichtbaar, winkelzin en "Eenmalig, geen abonnement", zachte hint na het invullen van een houdbaarheidsdatum, bevestiging na aankoop met één actie, foutstaten. De Pro-regel op het dashboard is verwijderd. | Mensen die precies zien wat ze krijgen op het moment dat ze het nodig hebben, kopen vaker bewust dan mensen die een algemeen aanbod zien. | 28 dagen na verschijnen in beide winkels | App Store Connect (Analytics en Sales and Trends) en Play Console (Statistieken en financiële rapporten) | invullen |
+| 2.0.3 (nog niet uitgebracht) | 2026-12-01 | **Wat nu? achter Pro**: alle stappenplannen op het tabblad Wat nu? zijn Pro (behalve de Eerste-uur kaart en Bel 112). Nieuwe paywall-variant met het aantal stappenplannen, drie echte titels, de aangetikte titel, het aantal noodhacks, een voorbeeldkaart van de stap-voor-stap weergave en "werkt ook zonder internet". Pro-kaart bovenaan het tabblad. | Wie een stappenplan nodig heeft, ziet precies wat Pro geeft en koopt vaker bewust. Risico: wie het gratis kreeg verliest toegang; let op reviews en terugbetalingen. | 28 dagen na verschijnen in beide winkels | App Store Connect en Play Console | invullen |
 
 **Let op:** de v2-release verandert bewust veel tegelijk (het is een herontwerp). Daardoor is geen enkel onderdeel apart te beoordelen.
 Dit is de nieuwe nulmeting. **Vanaf de volgende release geldt: één wijziging per release.**

@@ -63,6 +63,11 @@ class S {
   static const wikiTitle = 'Noodgevallen';
   static const wikiRule =
       'Bij levensgevaar bel je 112. Deze informatie vervangt geen professionele hulp.';
+  static const wikiProCardTitle = 'Alle stappenplannen met Pro';
+  static const wikiProCardSub = 'Per noodgeval één duidelijk stappenplan, plus alle noodhacks. Bel 112 en de Eerste-uur kaart blijven gratis.';
+  static const wikiProCardAction = 'Bekijk wat Pro biedt';
+  static const wikiLockedHint = 'Dit stappenplan hoort bij Pro. Bij gevaar bel je altijd direct 112.';
+  static const wikiLockedAction = 'Bekijk wat Pro biedt';
   static const wikiCall112 = 'Bel 112';
   static const wikiCall112Hint = 'Opent alleen de telefoon-app. Er wordt niet automatisch gebeld.';
   static const wikiSearchHint = 'Zoek: stroom, water, brand…';
@@ -674,7 +679,6 @@ class S {
   static const hacksTimerDone = 'De tijd is om.';
   static String hacksTimerLabel(String t) => 'Timer: $t';
   static const hacksSourceNote = 'Opmerking bij de bronnen';
-  static const hacksSafetyFree = 'Veiligheidsinformatie is altijd gratis.';
   static const hacksYouHave = 'Heb je in huis';
   static const hacksNoMaterial = 'Geen speciale spullen nodig';
   static const hacksStepsList = 'Toon als lijst';
@@ -1105,9 +1109,21 @@ class S {
 
   // Algemeen (Instellingen)
   static const paywallGeneralSub = 'Een eenmalige aankoop voor extra hulp in de app.';
-  static const paywallGeneralHacks = 'Alle noodhacks, stap voor stap, ook als je pakket op is';
+  static const paywallGeneralHacks = 'Alle stappenplannen en noodhacks, stap voor stap';
   static const paywallGeneralReminders = 'Herinneringen voor items die aan vervanging toe zijn';
   static const paywallGeneralVault = 'Onbeperkt documenten in je kluis';
+
+  // Wat nu? (stappenplannen bij noodgevallen)
+  static const paywallWikiTitle = 'Alle stappenplannen en noodhacks';
+  static const paywallWikiSub =
+      'Gratis voor het bijhouden van je noodpakket. Stappenplannen en noodhacks zijn er met Pro.';
+  static const wikiGateThanks = 'Pro is ontgrendeld. De stappenplannen staan voor je klaar.';
+  static String paywallWikiSubFor(String titel) =>
+      'Je tikte op "$titel". Met Pro open je dit stappenplan en alle andere, stap voor stap.';
+  static String paywallWikiPlans(int n) => '$n stappenplannen voor noodgevallen';
+  static const paywallWikiPlansPlain = 'Stappenplannen voor noodgevallen, stap voor stap';
+  static const paywallWikiStepMode = 'Eén stap per scherm, in grote letters. Je scherm blijft aan.';
+  static const paywallWikiOffline = 'Alles staat op je toestel en werkt ook zonder internet';
 
   // Noodhacks
   static const paywallHacksTitle = 'Alle noodhacks, ook als je pakket op is';
@@ -1140,8 +1156,7 @@ class S {
   // Dit blijft altijd gratis
   static const paywallFreeTitle = 'Dit blijft altijd gratis';
   static const paywallFreeChecklist = 'Checklist en houdbaarheidsoverzicht';
-  static const paywallFreeGuides = 'Alle stappenplannen bij noodgevallen';
-  static const paywallFreeFirstHour = 'De Eerste-uur kaart';
+  static const paywallFreeFirstHour = 'Bel 112 en de Eerste-uur kaart';
   static const paywallFreePlan = 'Je noodplan, ook delen en back-up';
   static const paywallFreeVault = 'De kluis tot 3 documenten';
   static String paywallFreeMyths(String? trialCount) => trialCount == null
@@ -1154,6 +1169,8 @@ class S {
   static const proDoneSub = 'Dit kan nu:';
   static const proDoneActionHack = 'Open deze noodhack';
   static const proDoneActionHacks = 'Bekijk de noodhacks';
+  static const proDoneActionWiki = 'Open dit stappenplan';
+  static const proDoneActionWikiTab = 'Bekijk de stappenplannen';
   static const proDoneActionReminders = 'Herinnering instellen';
   static const proDoneActionBack = 'Terug naar je item';
   static const proDoneActionVault = 'Document toevoegen';
@@ -1175,7 +1192,7 @@ class S {
   static const proSettingsOn = 'Pro is ontgrendeld. Bedankt.';
   static const proSettingsOff = 'Je gebruikt de gratis versie.';
   static const proSettingsSub =
-      'Eenmalige aankoop, geen abonnement. Pro ontgrendelt de noodhacks, herinneringen voor vervanging en onbeperkt documenten in de kluis.';
+      'Eenmalige aankoop, geen abonnement. Pro ontgrendelt alle stappenplannen, de noodhacks, vervangherinneringen en onbeperkt kluisdocumenten.';
   static const proSettingsMore = 'Bekijk wat Pro is';
 
   static String vaultFreeCounter(int n) => '$n van 3 gratis documenten';

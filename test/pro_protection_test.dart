@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mijnnoodpakket/features/pro/pro_models.dart';
 import 'package:mijnnoodpakket/features/noodhacks/hacks_models.dart';
 import 'package:mijnnoodpakket/features/noodhacks/hacks_widgets.dart' show hackLocked;
 
@@ -20,6 +21,12 @@ void main() {
     'lib/features/kluis/ui/vault_home_screen.dart': 'alleen de knop "Document toevoegen" en de teller',
     'lib/features/noodhacks/hacks_widgets.dart': 'tegels, openHack en vergrendeld detail',
     'lib/features/noodhacks/hack_detail_screen.dart': 'vergrendeld detail en stappenplan van Pro-hacks',
+    // Wat nu? (de wiki met stappenplannen) is sinds 2.0.3 Pro, behalve Bel 112 en de Eerste-uur kaart (zie wikiFreeIds).
+    'lib/features/wiki/wiki_pro.dart': 'openWikiPlan, Pro-kaart en vergrendeld detail van Wat nu?',
+    'lib/features/wiki/wiki_paywall_gate.dart': 'vaste, vervaagde paywall op het tabblad Wat nu? (geen modale laag, tabbalk blijft bruikbaar)',
+    'lib/features/wiki/wiki_detail_screen.dart': 'vergrendeld detail',
+    'lib/features/wiki/wiki_steps_screen.dart': 'vergrendelde stap-voor-stap weergave',
+    'lib/features/wiki/wiki_overview_screen.dart': 'Pro-labels, Pro-kaart en de meterkastkaart (pdf)',
     'lib/features/expiry/reminder_items.dart': 'alleen het inplannen van vervangherinneringen',
     'lib/features/items/item_form_screen.dart': 'alleen de schakelaar voor herinneringen',
     'lib/features/dashboard/dashboard_cards.dart': 'rustige regel en kluisteller',
@@ -44,7 +51,11 @@ void main() {
 
   test('gratis onderdelen bevatten geen enkele Pro-verwijzing', () {
     const free = [
-      'lib/features/wiki/',
+      // Wat nu? is Pro, behalve de vier schermen hierboven; de rest van de wiki blijft zonder Pro-verwijzing.
+      'lib/features/wiki/wiki_models.dart',
+      'lib/features/wiki/wiki_providers.dart',
+      'lib/features/wiki/wiki_icons.dart',
+      'lib/features/wiki/wiki_pdf.dart',
       'lib/features/noodplan/',
       'lib/features/checklist/',
       'lib/features/expiry/expiry_screen.dart',
@@ -71,10 +82,10 @@ void main() {
     }
   });
 
-  test('geen paywall of hint op veiligheidsschermen: wiki, Eerste-uur kaart, noodplan, mythes en het dashboard', () {
-    // Wiki en noodplan staan al in de lijst hierboven; hier de rest van de veiligheidsonderdelen.
+  test('geen paywall of hint op veiligheidsschermen: noodplan, mythes en het dashboard (Wat nu? is bewust Pro, zie hieronder)', () {
+    // Noodplan staat al in de lijst hierboven; hier de rest van de veiligheidsonderdelen.
     final safety = <String>[
-      for (final d in ['lib/features/wiki', 'lib/features/noodplan', 'lib/features/dashboard'])
+      for (final d in ['lib/features/noodplan', 'lib/features/dashboard'])
         ...Directory(d).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).map((f) => f.path),
       'lib/features/noodhacks/hacks_out_screen.dart', // bevat de Eerste-uur kaart en de regel "Stem je radio af op"
       'lib/features/noodhacks/hacks_links.dart', // links vanuit de stappenplannen
@@ -152,5 +163,38 @@ void main() {
       expect(h.safetyCritical, isFalse, reason: h.id);
       expect(h.categorie, isNot('eerste-hulp'), reason: h.id);
     }
+  });
+
+  group('Wat nu? (stappenplannen bij noodgevallen) is Pro; Bel 112 en de Eerste-uur kaart blijven gratis', () {
+    test('alleen de Eerste-uur kaart is gratis; alle andere stappenplannen zijn Pro', () {
+      expect(wikiFreeIds, {'eerste-uur'});
+      expect(wikiPlanLocked('eerste-uur', pro: false), isFalse);
+      for (final id in ['stroomstoring', 'uitval-water', 'brand-in-huis', 'gaslucht', 'brandwond', 'co-vergiftiging']) {
+        expect(wikiPlanLocked(id, pro: false), isTrue, reason: id);
+        expect(wikiPlanLocked(id, pro: true), isFalse, reason: '$id: Pro ontgrendelt alles');
+      }
+    });
+
+    test('Bel 112 staat op het tabblad, op het vergrendelde scherm en in elk stappenplan, nooit achter Pro', () {
+      final overview = File('lib/features/wiki/wiki_overview_screen.dart').readAsStringSync();
+      expect(overview.contains("openDialer(context, '112')"), isTrue);
+      final locked = File('lib/features/wiki/wiki_pro.dart').readAsStringSync();
+      expect(RegExp(r"openDialer\(context, '112'\)").allMatches(locked).length, greaterThanOrEqualTo(2));
+      // De belknop in het overzicht zit in de pagina die achter het vaste paneel staat; het paneel zelf heeft ook een belknop.
+      expect(File('lib/features/pro/paywall_sheet.dart').readAsStringSync().contains("key: const Key('paywall-call-112')"), isTrue);
+      expect(overview.contains('WikiPaywallGate('), isTrue);
+    });
+
+    test('het dashboard houdt de knop Eerste uur; de rampenzender en het noodplan blijven vrij van Pro', () {
+      expect(File('lib/features/dashboard/dashboard_cards.dart').readAsStringSync().contains("'/wiki/eerste-uur'"), isTrue);
+    });
+
+    test('elke plek met een Pro-poort voor de wiki gebruikt wikiPlanLocked of showPaywall met PaywallRequest.wiki', () {
+      for (final f in ['wiki_detail_screen.dart', 'wiki_steps_screen.dart']) {
+        final src = File('lib/features/wiki/$f').readAsStringSync();
+        expect(src.contains('wikiPlanLocked(e.id, pro: ref.watch(proUnlockedProvider))'), isTrue, reason: f);
+        expect(src.contains('WikiLockedView(emergency: e)'), isTrue, reason: f);
+      }
+    });
   });
 }

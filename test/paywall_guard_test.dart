@@ -163,6 +163,22 @@ void main() {
       expect(hits, isEmpty, reason: hits.join('\n'));
     });
 
+    test('het vaste paneel op Wat nu? opent geen modale laag en niets vanzelf: het zit in de pagina, met de belknop voor 112', () {
+      final gate = File('lib/features/wiki/wiki_paywall_gate.dart').readAsStringSync();
+      expect(gate.contains(RegExp(r'showPaywall|showModalBottomSheet|showDialog|Navigator\.|context\.push|context\.go')), isFalse);
+      expect(gate.contains(RegExp(r'initState|Future\.delayed|Future\.microtask|Timer\(|addPostFrameCallback')), isFalse);
+      expect(gate.contains('ModalBarrier(dismissible: false'), isTrue);
+      expect(gate.contains('IgnorePointer'), isTrue);
+      final panel = File('lib/features/pro/paywall_sheet.dart').readAsStringSync();
+      final src = panel.substring(panel.indexOf('class PaywallPanel'));
+      // Geen kruisje, geen slepen, geen "Niet nu" in het vaste paneel; wel 112, prijs en herstellen (via _Offer).
+      expect(src.contains('paywall-close'), isFalse);
+      expect(src.contains('DraggableScrollableSheet'), isFalse);
+      expect(src.contains('paywall-call-112'), isTrue);
+      expect(src.contains('_Offer(content: content, state: st, showPreview: false).parts('), isTrue);
+      expect(src.contains('paywall-not-now'), isFalse);
+    });
+
     test('geen paywall bij opstarten of in de onboarding', () {
       for (final f in ['lib/main.dart', 'lib/app.dart']) {
         final src = File(f).readAsStringSync();
@@ -187,6 +203,8 @@ void main() {
         'lib/features/pro/pro_ui.dart': 2, // requirePro (kluis, herinneringen) en de regel in Instellingen
         'lib/features/noodhacks/hacks_widgets.dart': 2, // een Pro-hack aantikken en "Details met Pro"
         'lib/features/items/item_form_screen.dart': 1, // de zachte hint na een ingevulde datum
+        'lib/features/wiki/wiki_overview_screen.dart': 1, // de meterkastkaart (pdf) van Wat nu?
+        'lib/features/wiki/wiki_pro.dart': 2, // een stappenplan aantikken en het vergrendelde detail (het vaste paneel op Wat nu? opent geen paywall)
       });
     });
 
@@ -208,6 +226,8 @@ void main() {
       ('noodhacks', PaywallRequest.hack(proHackWithSiblings().id)),
       ('herinneringen', const PaywallRequest.reminders()),
       ('kluis', const PaywallRequest.vault(vaultCount: 3)),
+      ('wat nu (algemeen)', const PaywallRequest.wiki()),
+      ('wat nu (stappenplan)', const PaywallRequest.wiki(emergencyId: 'stroomstoring')),
     ];
 
     for (final (name, req) in variants) {

@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mijnnoodpakket/features/pro/pro_models.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mijnnoodpakket/core/providers.dart';
@@ -541,8 +542,10 @@ void main() {
       for (final f in Directory('lib/features/rampenzender').listSync(recursive: true).whereType<File>()) {
         expect(gate.hasMatch(f.readAsStringSync()), isFalse, reason: f.path);
       }
-      final first = File('lib/features/wiki/wiki_detail_screen.dart').readAsStringSync();
-      expect(gate.hasMatch(first), isFalse);
+      // De Eerste-uur kaart staat in het wiki-detailscherm. Dat scherm mag nu Pro-poorten bevatten voor de andere
+      // stappenplannen, maar de Eerste-uur kaart zelf moet gratis blijven (de enige gratis id in wikiFreeIds).
+      expect(wikiFreeIds, {'eerste-uur'});
+      expect(wikiPlanLocked('eerste-uur', pro: false), isFalse);
     });
 
     test('een Pro-gebruiker en een gratis gebruiker zien hetzelfde resultaat (geen Pro-invoer in de logica)', () {

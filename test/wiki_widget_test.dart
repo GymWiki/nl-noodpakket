@@ -23,6 +23,8 @@ import 'package:mijnnoodpakket/features/wiki/wiki_pdf.dart';
 import 'package:mijnnoodpakket/features/wiki/wiki_providers.dart';
 import 'package:mijnnoodpakket/features/wiki/wiki_steps_screen.dart';
 
+import 'fake_purchase.dart';
+
 class FakePrefs implements WikiPrefs {
   final toggled = <String>[];
   final saved = <String, WikiProgress>{};
@@ -54,7 +56,7 @@ Item item(String id, {bool inHouse = false}) => Item(
     );
 
 Future<void> pump(WidgetTester t, FakePrefs prefs, String start,
-    {Set<String> favs = const {}}) async {
+    {Set<String> favs = const {}, bool pro = true}) async {
   t.view.physicalSize = const Size(800, 3000);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -75,7 +77,8 @@ Future<void> pump(WidgetTester t, FakePrefs prefs, String start,
     wikiProvider.overrideWith((ref) async => data),
     wikiFavoritesProvider.overrideWith((ref) => Stream.value(favs)),
     wikiPrefsProvider.overrideWithValue(prefs),
-    proUnlockedProvider.overrideWithValue(false),
+    proUnlockedProvider.overrideWithValue(pro),
+    purchaseServiceProvider.overrideWithValue(FakePurchaseService()),
     radioPrefsProvider.overrideWithValue(const RadioPrefs()),
     planProvider.overrideWith((ref) => Stream.value(const Plan())),
     sharedPlansProvider.overrideWith((ref) => Stream.value(const <SharedPlan>[])),
@@ -230,5 +233,84 @@ void main() {
     final bytes = await buildMeterkastPdf(data);
     expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  group('Wat nu? is Pro (stappenplannen bij noodgevallen)', () {
+    testWidgets('zonder Pro: de pagina is vervaagd met een vast paneel; geen kruisje en geen Niet nu, wel prijs, herstellen en Bel 112', (t) async {
+      await pump(t, FakePrefs(), '/noodgevallen', pro: false);
+      expect(find.byKey(const Key('wiki-paywall-gate')), findsOneWidget);
+      expect(find.byKey(const Key('wiki-gate-blur')), findsOneWidget);
+      expect(find.byKey(const Key('paywall-panel')), findsOneWidget);
+      expect(find.text(S.paywallWikiTitle), findsOneWidget);
+      expect(find.text(S.paywallWikiSub), findsOneWidget);
+      expect(find.text(S.paywallOneOff), findsOneWidget);
+      // Niet te sluiten.
+      expect(find.byKey(const Key('paywall-close')), findsNothing);
+      expect(find.byKey(const Key('paywall-not-now')), findsNothing);
+      expect(find.text(S.paywallNotNow), findsNothing);
+      // Wel: kopen, herstellen en direct 112 bellen.
+      expect(find.byKey(const Key('paywall-buy')), findsOneWidget);
+      expect(find.byKey(const Key('paywall-restore')), findsOneWidget);
+      expect(find.byKey(const Key('paywall-call-112')), findsOneWidget);
+      expect(find.byTooltip(S.wikiCall112), findsOneWidget);
+    });
+
+    testWidgets('zonder Pro: de pagina erachter is niet aan te raken en het paneel blijft staan', (t) async {
+      await pump(t, FakePrefs(), '/noodgevallen', pro: false);
+      await t.tap(find.text('Eerste-uur kaart'), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('wiki-paywall-gate')), findsOneWidget);
+      expect(find.text(S.wikiNow), findsNothing, reason: 'het stappenplan is niet geopend');
+      // Een tik op de vervaagde rand of een terugknop sluit niets.
+      await t.tapAt(const Offset(40, 60));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('paywall-panel')), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'blackout').onError((_, _) {}); // het zoekveld is niet aanraakbaar
+      expect(find.byKey(const Key('paywall-panel')), findsOneWidget);
+    });
+
+    testWidgets('zonder Pro: de pagina erachter is niet voor de schermlezer, het paneel wel', (t) async {
+      await pump(t, FakePrefs(), '/noodgevallen', pro: false);
+      expect(find.ancestor(of: find.byKey(const Key('wiki-gate-blur')), matching: find.byType(ExcludeSemantics)), findsWidgets);
+      expect(find.ancestor(of: find.byKey(const Key('wiki-gate-blur')), matching: find.byType(IgnorePointer)), findsWidgets);
+      expect(find.ancestor(of: find.byKey(const Key('paywall-panel')), matching: find.byType(ExcludeSemantics)), findsNothing);
+    });
+
+    testWidgets('zonder Pro: de Eerste-uur kaart opent via een directe link gewoon, zonder paywall', (t) async {
+      await pump(t, FakePrefs(), '/wiki/eerste-uur', pro: false);
+      expect(find.byKey(const Key('paywall-not-now')), findsNothing);
+      expect(find.byKey(const Key('wiki-locked-pro')), findsNothing);
+      expect(find.text(S.wikiNow), findsOneWidget);
+    });
+
+    testWidgets('zonder Pro: een directe link naar een stappenplan toont titel, uitnodiging en Bel 112; de knop opent een sluitbare paywall', (t) async {
+      await pump(t, FakePrefs(), '/wiki/stroomstoring', pro: false);
+      expect(find.text(S.wikiLockedHint), findsOneWidget);
+      expect(find.text(S.wikiCall112), findsOneWidget);
+      expect(find.text(S.wikiNow), findsNothing);
+      await t.tap(find.byKey(const Key('wiki-locked-pro')));
+      await t.pumpAndSettle();
+      expect(find.text(S.paywallWikiSubFor('Stroomstoring')), findsOneWidget);
+      expect(find.byKey(const Key('paywall-not-now')), findsOneWidget);
+      await t.tap(find.text(S.paywallNotNow));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('paywall-not-now')), findsNothing);
+      await pump(t, FakePrefs(), '/wiki/stroomstoring/stappen', pro: false);
+      expect(find.text(S.wikiLockedHint), findsOneWidget);
+      expect(find.text(S.wikiNext), findsNothing);
+    });
+
+    testWidgets('met Pro: geen vervaging of paneel, en een stappenplan opent direct', (t) async {
+      await pump(t, FakePrefs(), '/noodgevallen', pro: true);
+      expect(find.byKey(const Key('wiki-paywall-gate')), findsNothing);
+      expect(find.byKey(const Key('paywall-panel')), findsNothing);
+      await t.enterText(find.byType(TextField), 'blackout');
+      await t.pumpAndSettle();
+      expect(find.text(S.proBadge), findsNothing);
+      await t.tap(find.text('Stroomstoring'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('paywall-not-now')), findsNothing);
+      expect(find.text(S.wikiNow), findsOneWidget);
+    });
   });
 }

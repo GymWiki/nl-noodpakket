@@ -18,6 +18,10 @@ import 'package:mijnnoodpakket/features/pro/pro_ui.dart';
 
 import 'fake_purchase.dart';
 import 'font_check.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_models.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_providers.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_overview_screen.dart';
+import 'package:mijnnoodpakket/features/rampenzender/rampenzender_providers.dart';
 import 'paywall_variants_test.dart' show hacksData, proHackWithSiblings;
 
 /// Hulpmiddel (geen controle): schrijft screenshots van de drie paywall-varianten, licht en donker, naar de map in
@@ -70,6 +74,7 @@ void main() {
     'noodhacks': PaywallRequest.hack(proHackWithSiblings().id),
     'herinneringen': const PaywallRequest.reminders(itemId: 'demo'),
     'kluis': const PaywallRequest.vault(vaultCount: 3),
+    'wat-nu': const PaywallRequest.wiki(emergencyId: 'stroomstoring'),
   };
 
   for (final v in variants.entries) {
@@ -87,6 +92,7 @@ void main() {
               purchaseServiceProvider.overrideWithValue(FakePurchaseService(price: '€ 3,99')),
               proUnlockedProvider.overrideWithValue(false),
               hacksProvider.overrideWith((ref) => hacksData),
+              wikiProvider.overrideWith((ref) async => WikiData.parse(File('assets/wiki/noodgevallen.json').readAsStringSync())),
               allItemsProvider.overrideWithValue(AsyncValue.data([item])),
               settingsProvider.overrideWith((ref) => Stream.value(const AppSettings(leadDays: 30))),
               storeNameProvider.overrideWithValue('Apple'),
@@ -121,5 +127,50 @@ void main() {
         });
       });
     }
+  }
+
+  // De vaste, vervaagde paywall op het tabblad Wat nu? (zonder kruisje of "Niet nu").
+  for (final b in Brightness.values) {
+    testWidgets('wat-nu-pagina ${b == Brightness.light ? 'licht' : 'donker'}', (t) async {
+      if (dir == null) return;
+      t.view.physicalSize = const Size(360 * 2, 780 * 2);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      final key = GlobalKey();
+      await t.pumpWidget(RepaintBoundary(
+        key: key,
+        child: ProviderScope(
+          overrides: [
+            purchaseServiceProvider.overrideWithValue(FakePurchaseService(price: '€ 3,99')),
+            proUnlockedProvider.overrideWithValue(false),
+            hacksProvider.overrideWith((ref) => hacksData),
+            wikiProvider.overrideWith((ref) async => WikiData.parse(File('assets/wiki/noodgevallen.json').readAsStringSync())),
+            wikiFavoritesProvider.overrideWith((ref) => Stream.value(const <String>{})),
+            radioPrefsProvider.overrideWithValue(const RadioPrefs()),
+            allItemsProvider.overrideWithValue(const AsyncValue.data(<Item>[])),
+            settingsProvider.overrideWith((ref) => Stream.value(const AppSettings(leadDays: 30))),
+            storeNameProvider.overrideWithValue('Apple'),
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(b),
+            locale: const Locale('nl', 'NL'),
+            supportedLocales: const [Locale('nl', 'NL')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: const WikiOverviewScreen(),
+          ),
+        ),
+      ));
+      await t.pumpAndSettle();
+      final problems = await t.runAsync(fontProblems);
+      expect(problems, isEmpty, reason: problems?.join('\n'));
+      await t.runAsync(() async {
+        final boundary = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        Directory(dir).createSync(recursive: true);
+        File('$dir/wat-nu-pagina_${b == Brightness.light ? 'licht' : 'donker'}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    });
   }
 }
