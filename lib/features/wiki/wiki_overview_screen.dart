@@ -13,9 +13,13 @@ import '../noodhacks/hacks_links.dart';
 import '../rampenzender/data/radio_lines.dart';
 import '../rampenzender/rampenzender_providers.dart';
 import '../rampenzender/ui/rampenzender_widgets.dart';
+import '../pro/pro_models.dart';
+import '../pro/pro_providers.dart';
+import '../pro/pro_ui.dart';
 import 'wiki_icons.dart';
 import 'wiki_models.dart';
 import 'wiki_pdf.dart';
+import 'wiki_pro.dart';
 import 'wiki_providers.dart';
 
 /// Tabblad "Noodgevallen": wat te doen, snel te vinden, ook onder stress.
@@ -80,6 +84,7 @@ class _WikiOverviewScreenState extends ConsumerState<WikiOverviewScreen> {
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: Space.group),
+        if (!searching && !ref.watch(proUnlockedProvider)) ...[const WikiProCard(), const SizedBox(height: Space.group)],
         if (!searching) _FirstHourCard(first: d.eersteUur),
         if (searching) ...[
           if (results.isEmpty)
@@ -122,9 +127,16 @@ class _WikiOverviewScreenState extends ConsumerState<WikiOverviewScreen> {
                 tint: menuTint(MenuItemKind.meterkast),
                 title: S.wikiPdfCard,
                 subtitle: S.wikiPdfCardSub,
-                onTap: () => shareMeterkastCard(context, d,
-                    plan: ref.read(effectivePlanProvider).plan,
-                    radioLines: radioDocLines(ref.read(radioResultProvider), areaId: ref.read(radioPrefsProvider).area)),
+                trailing: ref.watch(proUnlockedProvider) ? null : const ProBadge(),
+                onTap: () async {
+                  if (!ref.read(proUnlockedProvider)) {
+                    await showPaywall(context, request: const PaywallRequest.wiki());
+                    if (!ref.read(proUnlockedProvider) || !context.mounted) return;
+                  }
+                  await shareMeterkastCard(context, d,
+                      plan: ref.read(effectivePlanProvider).plan,
+                      radioLines: radioDocLines(ref.read(radioResultProvider), areaId: ref.read(radioPrefsProvider).area));
+                },
               ),
             ]),
           ),
@@ -195,10 +207,12 @@ class _EmergencyTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locked = wikiPlanLocked(e.id, pro: ref.watch(proUnlockedProvider));
     return ListTile(
       minVerticalPadding: 12,
       leading: IconBadge(wikiIcon(e.icoon), size: 36, tint: wikiTint(e.categorie)),
       title: Text(e.titel),
+      subtitle: locked ? const Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.only(top: 4), child: ProBadge())) : null,
       trailing: IconButton(
         tooltip: fav ? S.wikiRemoveFavorite : S.wikiAddFavorite,
         iconSize: 28,
@@ -206,7 +220,7 @@ class _EmergencyTile extends ConsumerWidget {
         icon: Icon(fav ? Icons.star_rounded : Icons.star_border_rounded),
         onPressed: () => ref.read(wikiPrefsProvider).toggleFavorite(e.id, favs),
       ),
-      onTap: () => context.push('/wiki/${e.id}'),
+      onTap: () => openWikiPlan(context, ref, e.id),
     );
   }
 }

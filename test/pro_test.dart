@@ -39,8 +39,8 @@ void main() {
   setUpAll(() => initializeDateFormatting('nl_NL'));
 
   group('catalogus', () {
-    test('Pro ontgrendelt precies drie dingen en alles daarbuiten is gratis', () {
-      expect(ProFeature.values, [ProFeature.hacks, ProFeature.replacementReminders, ProFeature.vaultUnlimited]);
+    test('Pro ontgrendelt precies vier dingen en alles daarbuiten is gratis', () {
+      expect(ProFeature.values, [ProFeature.hacks, ProFeature.emergencyPlans, ProFeature.replacementReminders, ProFeature.vaultUnlimited]);
       for (final f in ProFeature.values) {
         expect(ProCatalog.requiresPro(f), isTrue);
         expect(ProCatalog.isAllowed(f, pro: false), isFalse);
@@ -305,7 +305,6 @@ void main() {
         S.paywallRestore,
         S.paywallFreeTitle,
         S.paywallFreeChecklist,
-        S.paywallFreeGuides,
         S.paywallFreeFirstHour,
         S.paywallFreePlan,
         S.paywallFreeVault,

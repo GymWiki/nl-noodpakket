@@ -15,6 +15,8 @@ import 'package:mijnnoodpakket/domain/models.dart';
 import 'package:mijnnoodpakket/features/noodhacks/hacks_models.dart';
 import 'package:mijnnoodpakket/features/noodhacks/hacks_providers.dart';
 import 'package:mijnnoodpakket/features/pro/paywall_config.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_models.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_providers.dart';
 import 'package:mijnnoodpakket/features/pro/pro_providers.dart';
 import 'package:mijnnoodpakket/features/pro/pro_ui.dart';
 
@@ -94,6 +96,55 @@ Hack proHackWithSiblings() => hacksData.hacks.firstWhere(
 
 void main() {
   setUpAll(() => initializeDateFormatting('nl_NL'));
+
+  group('variant Wat nu? (stappenplannen en noodhacks)', () {
+    final wiki = WikiData.parse(File('assets/wiki/noodgevallen.json').readAsStringSync());
+
+    test('echte data: aantal stappenplannen zonder de gratis Eerste-uur kaart, drie echte titels, de aangetikte vooraan', () {
+      final d = wikiPaywallData(wiki, 'brand-in-huis', base: hackPaywallData(hacksData, null));
+      expect(d.wikiCount, wiki.emergencies.length);
+      expect(d.wikiTitles.first, wiki.byId('brand-in-huis')!.titel);
+      expect(d.wikiTitles.length, 3);
+      expect(d.wikiTitles.toSet().length, 3);
+      expect(d.wikiTitles.contains(wiki.eersteUur.titel), isFalse);
+      expect(d.wikiTappedTitle, wiki.byId('brand-in-huis')!.titel);
+      expect(d.hackCount, hacksData.hacks.length); // de noodhacks blijven in dezelfde sheet staan
+      final e = wiki.byId('brand-in-huis')!;
+      expect(d.wikiPreviewSteps, e.stappenNu.length + e.stappenDaarna.length);
+    });
+
+    test('zonder tik: eerste drie titels; zonder data: neutrale tekst zonder verzonnen getal', () {
+      final d = wikiPaywallData(wiki, null);
+      expect(d.wikiTappedTitle, isNull);
+      expect(d.wikiTitles, [for (final e in wiki.emergencies.take(3)) e.titel]);
+      final none = buildPaywallContent(PaywallContext.wiki, wikiPaywallData(null, null), defaultPaywallConfig);
+      expect(none.rows.first.text, S.paywallWikiPlansPlain);
+      expect(none.previewTitle, isNull);
+    });
+
+    test('inhoud: titel, rijen in vaste volgorde, noodhacks en stappenplannen genoemd, Eerste-uur kaart blijft gratis', () {
+      final c = buildPaywallContent(PaywallContext.wiki, wikiPaywallData(wiki, 'stroomstoring', base: hackPaywallData(hacksData, null)), defaultPaywallConfig);
+      expect(c.title, S.paywallWikiTitle);
+      expect(c.subtitle, S.paywallWikiSubFor(wiki.byId('stroomstoring')!.titel));
+      expect([for (final r in c.rows) r.kind], [PaywallRowKind.wikiPlans, PaywallRowKind.hackCount, PaywallRowKind.wikiStepMode, PaywallRowKind.wikiOffline]);
+      expect(c.rows[1].text, S.paywallHackCount(hacksData.hacks.length));
+      expect(c.rows.first.details.length, 3);
+      expect(c.freeItems, contains(S.paywallFreeFirstHour));
+      expect(c.freeItems.any((s) => s.contains('Alle stappenplannen')), isFalse, reason: 'stappenplannen zijn nu Pro');
+      expect(c.previewTitle, wiki.byId('stroomstoring')!.titel);
+    });
+
+    testWidgets('toont de voorbeeldkaart zonder tekst van het plan, de prijs uit de winkel en een gelijkwaardige Niet nu', (t) async {
+      await pumpPaywall(t, const PaywallRequest.wiki(emergencyId: 'stroomstoring'),
+          fake: FakePurchaseService(price: 'EUR 7,77'), extra: [wikiProvider.overrideWith((ref) async => wiki)]);
+      expect(find.text(S.paywallWikiTitle), findsOneWidget);
+      expect(find.byKey(const Key('paywall-wiki-preview')), findsOneWidget);
+      final first = wiki.byId('stroomstoring')!.stappenNu.first;
+      expect(find.text(first), findsNothing, reason: 'de inhoud van het plan staat niet in de paywall');
+      expect(find.text(S.paywallUnlock('EUR 7,77')), findsOneWidget);
+      expect(t.getSize(find.byKey(const Key('paywall-not-now'))), t.getSize(find.byKey(const Key('paywall-buy'))));
+    });
+  });
 
   group('variant noodhacks', () {
     testWidgets('kop, subregel en echte, dynamische waarden uit noodhacks.json', (t) async {
@@ -277,7 +328,6 @@ void main() {
       expect(trial, 2);
       for (final s in [
         S.paywallFreeChecklist,
-        S.paywallFreeGuides,
         S.paywallFreeFirstHour,
         S.paywallFreePlan,
         S.paywallFreeVault,

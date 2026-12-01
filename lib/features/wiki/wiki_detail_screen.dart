@@ -14,7 +14,10 @@ import '../../domain/models.dart';
 import '../kluis/ui/vault_link.dart';
 import '../noodhacks/hacks_links.dart';
 import '../noodplan/ui/plan_wiki_block.dart';
+import '../pro/pro_models.dart';
+import '../pro/pro_providers.dart';
 import 'wiki_models.dart';
+import 'wiki_pro.dart';
 import 'wiki_providers.dart';
 
 class WikiDetailScreen extends ConsumerWidget {
@@ -35,6 +38,7 @@ class WikiDetailScreen extends ConsumerWidget {
           return Scaffold(
               appBar: AppBar(), body: const Center(child: Text(S.wikiNotFound)));
         }
+        if (wikiPlanLocked(e.id, pro: ref.watch(proUnlockedProvider))) return WikiLockedView(emergency: e);
         return _Detail(e: e, isFirstHour: e.id == d.eersteUur.id);
       },
     );

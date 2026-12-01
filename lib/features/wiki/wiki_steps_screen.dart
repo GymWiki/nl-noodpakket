@@ -4,7 +4,10 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/dialer.dart';
 import '../../core/l10n/strings.dart';
+import '../pro/pro_models.dart';
+import '../pro/pro_providers.dart';
 import 'wiki_models.dart';
+import 'wiki_pro.dart';
 import 'wiki_providers.dart';
 
 /// Eén stap per scherm in grote letters, of als lijst; scherm blijft aan.
@@ -70,6 +73,7 @@ class _WikiStepsScreenState extends ConsumerState<WikiStepsScreen> {
                       ? const Text(S.wikiNotFound)
                       : const CircularProgressIndicator()));
         }
+        if (wikiPlanLocked(e.id, pro: ref.watch(proUnlockedProvider))) return WikiLockedView(emergency: e);
         return _build(context, e);
       },
     );

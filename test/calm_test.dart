@@ -32,7 +32,7 @@ import 'dashboard_widget_test.dart' show item, overrides, tall;
 
 /// Rustig ontwerp: alles blijft bereikbaar en veiligheid blijft zichtbaar.
 /// Dashboard-overrides plus alle bronnen die anders een echte database zouden openen.
-List<Override> calmOverrides({AppSettings settings = const AppSettings(onboarded: true)}) => [
+List<Override> calmOverrides({AppSettings settings = const AppSettings(onboarded: true), bool pro = false}) => [
       ...overrides(full, settings: settings),
       databaseProvider.overrideWith((ref) {
         final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -44,7 +44,7 @@ List<Override> calmOverrides({AppSettings settings = const AppSettings(onboarded
       hacksFavoritesProvider.overrideWith((ref) => Stream.value(const <String>{})),
       hacksMaterialsProvider.overrideWith((ref) => Stream.value(const <String>{})),
       radioPrefsProvider.overrideWithValue(const RadioPrefs()),
-      proUnlockedProvider.overrideWithValue(false),
+      proUnlockedProvider.overrideWithValue(pro),
       // Zoals in een release-build: zonder conceptplannen (draft).
       hacksReleaseModeProvider.overrideWithValue(true),
     ];
@@ -89,7 +89,8 @@ void main() {
         GoRoute(path: '/wiki/:id', builder: (_, st) => Scaffold(body: Text('STUB ${st.uri}'))),
       ]);
       await t.pumpWidget(ProviderScope(
-        overrides: calmOverrides(),
+        // Bereikbaarheid gaat over wat Pro-gebruikers in twee tikken bereiken; zonder Pro opent een Pro-onderdeel de paywall.
+        overrides: calmOverrides(pro: true),
         child: MaterialApp.router(
           routerConfig: router,
           locale: const Locale('nl', 'NL'),
@@ -174,7 +175,7 @@ void main() {
 
     testWidgets('Noodgevallen-detail: "Nu doen" en "Bel 112 als" staan open, zonder uitklappen', (t) async {
       await tall(t, w: 360, h: 3000);
-      await t.pumpWidget(_wrap(const WikiDetailScreen(id: 'brand-in-huis'), calmOverrides()));
+      await t.pumpWidget(_wrap(const WikiDetailScreen(id: 'brand-in-huis'), calmOverrides(pro: true)));
       await soft(t);
       expect(find.text(S.wikiNow), findsOneWidget);
       expect(find.text(S.wikiCall112If), findsOneWidget);

@@ -18,6 +18,8 @@ import 'package:mijnnoodpakket/features/pro/pro_ui.dart';
 
 import 'fake_purchase.dart';
 import 'font_check.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_models.dart';
+import 'package:mijnnoodpakket/features/wiki/wiki_providers.dart';
 import 'paywall_variants_test.dart' show hacksData, proHackWithSiblings;
 
 /// Hulpmiddel (geen controle): schrijft screenshots van de drie paywall-varianten, licht en donker, naar de map in
@@ -70,6 +72,7 @@ void main() {
     'noodhacks': PaywallRequest.hack(proHackWithSiblings().id),
     'herinneringen': const PaywallRequest.reminders(itemId: 'demo'),
     'kluis': const PaywallRequest.vault(vaultCount: 3),
+    'wat-nu': const PaywallRequest.wiki(emergencyId: 'stroomstoring'),
   };
 
   for (final v in variants.entries) {
@@ -87,6 +90,7 @@ void main() {
               purchaseServiceProvider.overrideWithValue(FakePurchaseService(price: '€ 3,99')),
               proUnlockedProvider.overrideWithValue(false),
               hacksProvider.overrideWith((ref) => hacksData),
+              wikiProvider.overrideWith((ref) async => WikiData.parse(File('assets/wiki/noodgevallen.json').readAsStringSync())),
               allItemsProvider.overrideWithValue(AsyncValue.data([item])),
               settingsProvider.overrideWith((ref) => Stream.value(const AppSettings(leadDays: 30))),
               storeNameProvider.overrideWithValue('Apple'),

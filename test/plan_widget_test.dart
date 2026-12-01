@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mijnnoodpakket/features/pro/pro_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mijnnoodpakket/features/deel/deel_providers.dart';
@@ -201,6 +202,7 @@ Future<FakePlanRepo> pumpApp(
     wikiProvider.overrideWith((ref) async => wiki),
     wikiFavoritesProvider.overrideWith((ref) => Stream.value(<String>{})),
     vaultHasDocsProvider.overrideWith((ref) => Stream.value(false)),
+    proUnlockedProvider.overrideWithValue(true), // de wiki is Pro; deze test gaat over het planblok in het stappenplan
     allItemsProviderOverride(),
   ];
   await t.pumpWidget(ProviderScope(

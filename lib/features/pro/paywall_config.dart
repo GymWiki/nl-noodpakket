@@ -3,9 +3,11 @@ import '../../core/l10n/strings.dart';
 import '../../domain/expiry.dart';
 import '../../domain/models.dart';
 import '../noodhacks/hacks_models.dart';
+import '../wiki/wiki_models.dart';
+import 'pro_models.dart';
 
 /// Waar de paywall wordt geopend. Zelfde sheet, andere inhoud.
-enum PaywallContext { general, hacks, reminders, vault }
+enum PaywallContext { general, hacks, reminders, vault, wiki }
 
 /// Wat de gebruiker deed om de paywall te openen. Alleen een bewuste actie opent hem.
 class PaywallRequest {
@@ -13,19 +15,30 @@ class PaywallRequest {
       : context = PaywallContext.general,
         hackId = null,
         itemId = null,
-        vaultCount = null;
+        vaultCount = null,
+        emergencyId = null;
   const PaywallRequest.hack(String this.hackId)
       : context = PaywallContext.hacks,
         itemId = null,
-        vaultCount = null;
+        vaultCount = null,
+        emergencyId = null;
   const PaywallRequest.reminders({this.itemId})
       : context = PaywallContext.reminders,
         hackId = null,
-        vaultCount = null;
+        vaultCount = null,
+        emergencyId = null;
   const PaywallRequest.vault({required int this.vaultCount})
       : context = PaywallContext.vault,
         hackId = null,
-        itemId = null;
+        itemId = null,
+        emergencyId = null;
+
+  /// Het stappenplan op "Wat nu?" waarop de gebruiker tikte; null = het tabblad zelf.
+  const PaywallRequest.wiki({this.emergencyId})
+      : context = PaywallContext.wiki,
+        hackId = null,
+        itemId = null,
+        vaultCount = null;
 
   final PaywallContext context;
 
@@ -37,6 +50,9 @@ class PaywallRequest {
 
   /// Aantal documenten in de kluis ([PaywallContext.vault]).
   final int? vaultCount;
+
+  /// Het aangetikte stappenplan van "Wat nu?" ([PaywallContext.wiki]).
+  final String? emergencyId;
 }
 
 /// Een rij die in de sheet kan staan. De volgorde per context staat in [PaywallConfig].
@@ -54,6 +70,9 @@ enum PaywallRowKind {
   vaultUsage,
   vaultKeep,
   vaultUnlimited,
+  wikiPlans,
+  wikiStepMode,
+  wikiOffline,
 }
 
 /// Eén ding per release wijzigen en vergelijken via de winkelstatistieken (zie docs/PAYWALL_EXPERIMENTS.md):
@@ -88,6 +107,12 @@ const defaultPaywallConfig = PaywallConfig(
       PaywallRowKind.generalReminders,
       PaywallRowKind.generalVault,
     ],
+    PaywallContext.wiki: [
+      PaywallRowKind.wikiPlans,
+      PaywallRowKind.hackCount,
+      PaywallRowKind.wikiStepMode,
+      PaywallRowKind.wikiOffline,
+    ],
     PaywallContext.hacks: [
       PaywallRowKind.hackCount,
       PaywallRowKind.hackSearch,
@@ -120,6 +145,11 @@ class PaywallData {
     this.reminderFromExpiry = true,
     this.leadDays = 30,
     this.vaultCount = 0,
+    this.wikiCount,
+    this.wikiTitles = const [],
+    this.wikiTappedTitle,
+    this.wikiPreviewTitle,
+    this.wikiPreviewSteps,
   });
 
   /// Aantal hacks in noodhacks.json.
@@ -139,6 +169,15 @@ class PaywallData {
   final int leadDays;
 
   final int vaultCount;
+
+  /// Aantal stappenplannen op "Wat nu?" (zonder de gratis Eerste-uur kaart), drie echte titels en de aangetikte titel.
+  final int? wikiCount;
+  final List<String> wikiTitles;
+  final String? wikiTappedTitle;
+
+  /// Voorbeeld van de stap-voor-stap weergave: titel en aantal stappen van het aangetikte (of eerste) plan.
+  final String? wikiPreviewTitle;
+  final int? wikiPreviewSteps;
 }
 
 class PaywallRowData {
@@ -163,9 +202,15 @@ class PaywallContent {
     required this.showFreeBlock,
     required this.showSupportLine,
     required this.familySharing,
+    this.previewTitle,
+    this.previewSteps,
   });
 
   final PaywallContext context;
+
+  /// Alleen bij de Wat nu?-variant: een voorbeeldkaart van de stap-voor-stap weergave.
+  final String? previewTitle;
+  final int? previewSteps;
   final String title, subtitle;
   final List<PaywallRowData> rows;
   final List<String> freeItems;
@@ -189,6 +234,7 @@ PaywallContent buildPaywallContent(PaywallContext ctx, PaywallData d, PaywallCon
     PaywallContext.hacks => (S.paywallHacksTitle, S.paywallHacksSub),
     PaywallContext.reminders => (S.paywallRemindTitle, S.paywallRemindSub),
     PaywallContext.vault => (S.paywallVaultTitle, S.paywallVaultSub),
+    PaywallContext.wiki => (S.paywallWikiTitle, d.wikiTappedTitle == null ? S.paywallWikiSub : S.paywallWikiSubFor(d.wikiTappedTitle!)),
   };
 
   PaywallRowData? row(PaywallRowKind k) => switch (k) {
@@ -210,6 +256,11 @@ PaywallContent buildPaywallContent(PaywallContext ctx, PaywallData d, PaywallCon
         PaywallRowKind.vaultUsage => PaywallRowData(k, S.paywallVaultUsage(d.vaultCount)),
         PaywallRowKind.vaultKeep => PaywallRowData(k, S.paywallVaultKeep),
         PaywallRowKind.vaultUnlimited => PaywallRowData(k, S.paywallVaultUnlimited),
+        PaywallRowKind.wikiPlans => d.wikiCount == null || d.wikiCount! <= 0
+            ? PaywallRowData(k, S.paywallWikiPlansPlain)
+            : PaywallRowData(k, S.paywallWikiPlans(d.wikiCount!), details: d.wikiTitles.take(3).toList()),
+        PaywallRowKind.wikiStepMode => PaywallRowData(k, S.paywallWikiStepMode),
+        PaywallRowKind.wikiOffline => PaywallRowData(k, S.paywallWikiOffline),
       };
 
   return PaywallContent(
@@ -219,7 +270,6 @@ PaywallContent buildPaywallContent(PaywallContext ctx, PaywallData d, PaywallCon
     rows: [for (final k in cfg.rowsFor(ctx)) ?row(k)],
     freeItems: [
       S.paywallFreeChecklist,
-      S.paywallFreeGuides,
       S.paywallFreeFirstHour,
       S.paywallFreePlan,
       S.paywallFreeVault,
@@ -228,6 +278,8 @@ PaywallContent buildPaywallContent(PaywallContext ctx, PaywallData d, PaywallCon
     showFreeBlock: cfg.showFreeBlock,
     showSupportLine: cfg.showSupportLine,
     familySharing: cfg.familySharing,
+    previewTitle: ctx == PaywallContext.wiki ? d.wikiPreviewTitle : null,
+    previewSteps: ctx == PaywallContext.wiki ? d.wikiPreviewSteps : null,
   );
 }
 
@@ -296,4 +348,26 @@ Item? pickReminderExample(List<Item> items, String? itemId, DateTime now) {
       if (!i.hidden && dueDate(i) != null && !dueDate(i)!.isBefore(today)) i,
   ]..sort((a, b) => dueDate(a)!.compareTo(dueDate(b)!));
   return upcoming.firstOrNull;
+}
+
+/// Stappenplannen van "Wat nu?": aantal, drie echte titels en (als de gebruiker op een plan tikte) die titel.
+/// De tikte titel gaat vooraan in de voorbeelden; zonder tik de eerste drie.
+PaywallData wikiPaywallData(WikiData? wiki, String? emergencyId, {PaywallData base = const PaywallData()}) {
+  if (wiki == null) return base;
+  final plans = [for (final e in wiki.emergencies) if (!wikiFreeIds.contains(e.id)) e];
+  final tapped = emergencyId == null ? null : plans.where((e) => e.id == emergencyId).firstOrNull;
+  final others = [for (final e in plans) if (e.id != tapped?.id) e.titel];
+  final titles = [?tapped?.titel, ...others].take(3).toList();
+  return PaywallData(
+    hackCount: base.hackCount,
+    hackCategoryId: base.hackCategoryId,
+    hackCategoryTitle: base.hackCategoryTitle,
+    hackCategoryTitles: base.hackCategoryTitles,
+    trialHackCount: base.trialHackCount,
+    wikiCount: plans.length,
+    wikiTitles: titles,
+    wikiTappedTitle: tapped?.titel,
+    wikiPreviewTitle: (tapped ?? plans.firstOrNull)?.titel,
+    wikiPreviewSteps: (tapped ?? plans.firstOrNull) == null ? null : (tapped ?? plans.first).stappenNu.length + (tapped ?? plans.first).stappenDaarna.length,
+  );
 }

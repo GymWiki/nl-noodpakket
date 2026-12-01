@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/calm.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/providers.dart';
+import '../../core/theme.dart';
 import '../../core/theme/category_palette.dart';
 import '../../core/ui.dart';
 import '../noodhacks/hacks_providers.dart';
+import '../wiki/wiki_providers.dart';
 import 'paywall_config.dart';
 import 'pro_providers.dart';
 
@@ -80,6 +82,8 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
         return reminderPaywallData(items, r.itemId, DateTime.now(), lead, trialHackCount: base.trialHackCount);
       case PaywallContext.vault:
         return PaywallData(trialHackCount: base.trialHackCount, vaultCount: r.vaultCount ?? 0);
+      case PaywallContext.wiki:
+        return wikiPaywallData(ref.watch(wikiProvider).value, r.emergencyId, base: base);
       case PaywallContext.hacks:
       case PaywallContext.general:
         return base;
@@ -163,6 +167,9 @@ class _TitleBar extends StatelessWidget {
       PaywallRowKind.generalVault || PaywallRowKind.vaultUsage => (Icons.folder_open_outlined, menuTint(MenuItemKind.vault)),
       PaywallRowKind.vaultKeep => (Icons.lock_outline_rounded, CategoryTint.teal),
       PaywallRowKind.vaultUnlimited => (Icons.all_inclusive_rounded, CategoryTint.blue),
+      PaywallRowKind.wikiPlans => (Icons.format_list_numbered_rounded, menuTint(MenuItemKind.hacks)),
+      PaywallRowKind.wikiStepMode => (Icons.touch_app_outlined, CategoryTint.teal),
+      PaywallRowKind.wikiOffline => (Icons.cloud_off_outlined, CategoryTint.grey),
     };
 
 class _FeatureRow extends StatelessWidget {
@@ -237,6 +244,10 @@ class _Offer extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(content.subtitle, style: t.textTheme.bodyLarge),
       const SizedBox(height: Space.section),
+      if (content.previewTitle != null && (content.previewSteps ?? 0) > 0) ...[
+        _WikiPreview(title: content.previewTitle!, steps: content.previewSteps!),
+        const SizedBox(height: Space.section),
+      ],
       for (final r in content.rows) _FeatureRow(r),
       if (noticeText != null) ...[
         Semantics(
@@ -322,6 +333,7 @@ class _Done extends StatelessWidget {
         PaywallContext.reminders => request.itemId != null ? S.proDoneActionReminders : S.proDoneActionBack,
         PaywallContext.vault => S.proDoneActionVault,
         PaywallContext.general => S.proDoneActionHacks,
+        PaywallContext.wiki => request.emergencyId != null ? S.proDoneActionWiki : S.proDoneActionWikiTab,
       };
 
   @override
@@ -356,5 +368,44 @@ class _Done extends StatelessWidget {
         child: const Text(S.proDoneClose),
       ),
     ]);
+  }
+}
+
+/// Voorbeeldkaart van de stap-voor-stap weergave: laat zien wat Pro geeft zonder de inhoud van het plan te tonen.
+/// Alleen titel en aantal stappen komen uit de data. Puur beeld: niet aantikbaar en niet voorgelezen.
+class _WikiPreview extends StatelessWidget {
+  const _WikiPreview({required this.title, required this.steps});
+  final String title;
+  final int steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final c = t.colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        key: const Key('paywall-wiki-preview'),
+        padding: const EdgeInsets.all(Space.tight + 4),
+        decoration: BoxDecoration(
+          color: c.primaryContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(Radii.card),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            IconBadge(Icons.format_list_numbered_rounded, size: 36, tint: menuTint(MenuItemKind.hacks)),
+            const SizedBox(width: 12),
+            Expanded(child: Text(title, style: t.textTheme.titleMedium)),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Icon(Icons.check_box_outline_blank_rounded, size: 20, color: c.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('${S.wikiStepOf(1, steps)} · ${S.wikiNow}', style: t.textTheme.titleSmall?.copyWith(color: c.primary)),
+            ),
+          ]),
+        ]),
+      ),
+    );
   }
 }

@@ -187,6 +187,8 @@ void main() {
         'lib/features/pro/pro_ui.dart': 2, // requirePro (kluis, herinneringen) en de regel in Instellingen
         'lib/features/noodhacks/hacks_widgets.dart': 2, // een Pro-hack aantikken en "Details met Pro"
         'lib/features/items/item_form_screen.dart': 1, // de zachte hint na een ingevulde datum
+        'lib/features/wiki/wiki_overview_screen.dart': 1, // de meterkastkaart (pdf) van Wat nu?
+        'lib/features/wiki/wiki_pro.dart': 3, // een stappenplan aantikken, de Pro-kaart bovenaan Wat nu? en het vergrendelde detail
       });
     });
 
@@ -208,6 +210,8 @@ void main() {
       ('noodhacks', PaywallRequest.hack(proHackWithSiblings().id)),
       ('herinneringen', const PaywallRequest.reminders()),
       ('kluis', const PaywallRequest.vault(vaultCount: 3)),
+      ('wat nu (algemeen)', const PaywallRequest.wiki()),
+      ('wat nu (stappenplan)', const PaywallRequest.wiki(emergencyId: 'stroomstoring')),
     ];
 
     for (final (name, req) in variants) {

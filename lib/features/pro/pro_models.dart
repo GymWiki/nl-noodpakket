@@ -1,7 +1,15 @@
 import 'dart:convert';
 
 /// Wat Pro ontgrendelt. [ProCatalog] is de enige plek die bepaalt wat Pro vereist.
-enum ProFeature { hacks, replacementReminders, vaultUnlimited }
+enum ProFeature { hacks, emergencyPlans, replacementReminders, vaultUnlimited }
+
+/// Stappenplannen op "Wat nu?" (de wiki met noodgevallen) zijn Pro, behalve deze id's. Eén plek om dat te regelen:
+/// voeg een id toe om een plan gratis te maken. "Bel 112" staat op elk scherm en is nooit Pro.
+const wikiFreeIds = {'eerste-uur'};
+
+/// Is dit stappenplan van "Wat nu?" vergrendeld? De titel en de lijst blijven voor iedereen zichtbaar.
+bool wikiPlanLocked(String id, {required bool pro}) =>
+    !ProCatalog.isAllowed(ProFeature.emergencyPlans, pro: pro) && !wikiFreeIds.contains(id);
 
 /// Gratis aantal documenten in de kluis (documenten, niet pagina's).
 const vaultFreeLimit = 3;
@@ -12,7 +20,7 @@ class ProCatalog {
   /// Product-id in Google Play Console en App Store Connect (niet-verbruikbaar).
   static const productId = 'pro_unlock';
 
-  static const _required = {ProFeature.hacks, ProFeature.replacementReminders, ProFeature.vaultUnlimited};
+  static const _required = {ProFeature.hacks, ProFeature.emergencyPlans, ProFeature.replacementReminders, ProFeature.vaultUnlimited};
 
   static bool requiresPro(ProFeature f) => _required.contains(f);
   static bool isAllowed(ProFeature f, {required bool pro}) => pro || !requiresPro(f);
