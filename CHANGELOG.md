@@ -1,6 +1,6 @@
 # Wijzigingen
 
-## Volgende versie (nog niet uitgebracht)
+## 2.0.3 (build 23)
 
 Verandert
 - De stappenplannen bij noodgevallen op "Wat nu?" horen nu bij Pro. Bel 112 en de Eerste-uur kaart blijven gratis. Wie Pro niet heeft ziet het tabblad vervaagd met een vast paneel dat uitleg geeft over wat Pro biedt (met een belknop voor 112); de rest van de app, ook de tabbalk, blijft werken: alle stappenplannen en noodhacks, één stap per scherm, ook zonder internet.
